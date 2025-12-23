@@ -1,0 +1,52 @@
+services:
+  # 1. O Coração: Redis
+  redis:
+    image: redis:7-alpine
+    container_name: bull-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --save 60 1 --loglevel warning # Persistência básica
+    restart: always
+
+  # 2. A API (Producer)
+  # api:
+  #   build: .
+  #   container_name: bull-api
+  #   command: npm run start:api
+  #   ports:
+  #     - "3000:3000"
+  #   depends_on:
+  #     - redis
+  #   environment:
+  #     - REDIS_HOST=redis
+  #     - REDIS_PORT=6379
+  #   restart: on-failure
+
+  # 3. O Worker (Consumer)
+  # worker:
+  #   build: .
+  #   container_name: bull-worker
+  #   command: npm run start:worker
+  #   depends_on:
+  #     - redis
+  #   environment:
+  #     - REDIS_HOST=redis
+  #     - REDIS_PORT=6379
+  #   restart: always
+
+  # 4. Dashboard Visual (Opcional, mas muito útil)
+  # Permite ver os jobs falhando ou concluídos pelo navegador
+  # bull-board:
+  #   image: ffflorian/bull-board
+  #   ports:
+  #     - "3001:3000"
+  #   environment:
+  #     - REDIS_HOST=redis
+  #     - REDIS_PORT=6379
+  #   depends_on:
+  #     - redis
+
+volumes:
+  redis_data:
